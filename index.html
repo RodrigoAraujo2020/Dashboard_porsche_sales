@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porsche | Sales Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+ --bg:#050505; --surface:#0d0d0d; --surface2:#151515; --line:#292929;
+ --text:#f4f4f4; --muted:#999; --red:#d5001c; --gold:#b79b5b; --white:#fff;
+}
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+body{min-height:100vh}
+.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#050505}
+.wordmark{font-size:13px;letter-spacing:.2em;font-weight:700}.mark{width:34px;height:34px;border:1px solid #777;border-radius:50%;display:inline-grid;place-items:center;margin-right:12px;color:#ddd;font-size:7px;vertical-align:middle}
+.topmeta{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#777}
+.container{max-width:1540px;margin:auto;padding:34px}
+.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:30px}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#888;margin-bottom:10px}
+h1{font-size:38px;letter-spacing:-.045em;margin:0;font-weight:600}.hero p{margin:9px 0 0;color:#999;font-size:13px}
+.hero-badge{border:1px solid var(--line);padding:10px 14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#aaa}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:20px}
+.filter{background:var(--surface);padding:15px 17px}.filter label{display:block;color:#777;font-size:9px;text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px}
+select{width:100%;background:transparent;border:0;color:#eee;outline:0;font:500 13px Inter;cursor:pointer}
+select option{background:#111}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:20px}
+.kpi{background:#f2f2f2;color:#0a0a0a;padding:20px 22px;min-height:120px;position:relative}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.kpi .label{font-size:9px;text-transform:uppercase;letter-spacing:.16em;color:#777}.kpi .value{font-size:29px;font-weight:600;letter-spacing:-.04em;margin-top:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);padding:20px;min-height:345px}
+.cardhead{display:flex;justify-content:space-between;gap:15px;align-items:start;margin-bottom:18px}.card h2{font-size:14px;margin:0;font-weight:600}.desc{font-size:10px;color:#707070;margin-top:5px}.tag{font-size:9px;border:1px solid #333;padding:5px 8px;color:#888;text-transform:uppercase;letter-spacing:.12em}
+.chart{height:255px}.insights{display:grid;gap:10px}
+.insight{border:1px solid #292929;background:#111;padding:15px 16px;border-left:2px solid var(--red)}
+.insight .num{font-size:9px;color:#666;letter-spacing:.15em}.insight h3{font-size:12px;margin:5px 0}.insight p{font-size:11px;color:#aaa;line-height:1.55;margin:0}
+.tablewrap{max-height:285px;overflow:auto}.table{width:100%;border-collapse:collapse;font-size:11px}.table th,.table td{padding:11px 8px;border-bottom:1px solid #242424;text-align:left}.table th{font-size:8px;color:#666;text-transform:uppercase;letter-spacing:.14em;position:sticky;top:0;background:var(--surface)}
+.rank{color:#666;width:30px}.modelpill{font-weight:600}.count{color:#ddd}
+.footer{font-size:9px;color:#555;letter-spacing:.05em;margin:22px 0 8px}
+@media(max-width:900px){.filters,.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.hero{display:block}.hero-badge{display:inline-block;margin-top:20px}}
+@media(max-width:560px){.container{padding:20px}.filters,.kpis{grid-template-columns:1fr}h1{font-size:30px}.topbar{padding:0 20px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wordmark"><span class="mark">P</span>PORSCHE</div>
+  <div class="topmeta">Sales Intelligence · Brasil</div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Performance comercial</div>
+      <h1>Sales Intelligence</h1>
+      <p>Uma leitura refinada do comportamento de vendas por modelo, cidade e período.</p>
+    </div>
+    <div class="hero-badge">Live analysis · Base sanitizada</div>
+  </section>
+
+  <section class="filters">
+    <div class="filter"><label>Modelo da Porsche</label><select id="model"><option value="">Todos os modelos</option></select></div>
+    <div class="filter"><label>Model Year</label><select id="year"><option value="">Todos os anos</option></select></div>
+    <div class="filter"><label>City</label><select id="city"><option value="">Todas as cidades</option></select></div>
+    <div class="filter"><label>Pay method</label><select id="pay"><option value="">Todos os métodos</option></select></div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Vendas</div><div class="value" id="sales">—</div></div>
+    <div class="kpi"><div class="label">Receita</div><div class="value" id="revenue">—</div></div>
+    <div class="kpi"><div class="label">Ticket médio</div><div class="value" id="ticket">—</div></div>
+    <div class="kpi"><div class="label">Modelo mais vendido</div><div class="value" id="leader">—</div></div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="cardhead"><div><h2>Principais modelos por cidade</h2><div class="desc">Ranking de preferência no recorte selecionado</div></div><span class="tag">Modelo × City</span></div>
+      <div class="chart"><canvas id="cityModel"></canvas></div>
+    </article>
+    <article class="card">
+      <div class="cardhead"><div><h2>Concentração geográfica</h2><div class="desc">Cidades com maior volume de vendas</div></div><span class="tag">Top 10</span></div>
+      <div class="chart"><canvas id="cities"></canvas></div>
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="card" style="grid-column:1 / -1;min-height:360px">
+      <div class="cardhead">
+        <div><h2>Vendas por State</h2><div class="desc">Distribuição das vendas por estado no recorte selecionado</div></div>
+        <span class="tag">State</span>
+      </div>
+      <div class="chart" style="height:275px"><canvas id="stateSales"></canvas></div>
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="cardhead"><div><h2>Model Year mais vendido</h2><div class="desc">Distribuição dos anos de modelo disponíveis na base</div></div><span class="tag">Período</span></div>
+      <div class="chart"><canvas id="years"></canvas></div>
+    </article>
+    <article class="card">
+      <div class="cardhead"><div><h2>Modelos mais populares</h2><div class="desc">Volume absoluto de unidades vendidas</div></div><span class="tag">Ranking</span></div>
+      <div class="chart"><canvas id="models"></canvas></div>
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="cardhead"><div><h2>Top cidades × modelo líder</h2><div class="desc">Qual Porsche domina cada mercado local</div></div></div>
+      <div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>Cidade</th><th>Modelo líder</th><th>Vendas</th></tr></thead><tbody id="cityTable"></tbody></table></div>
+    </article>
+    <article class="card">
+      <div class="cardhead"><div><h2>Business insights</h2><div class="desc">Leituras automáticas para decisão comercial</div></div></div>
+      <div class="insights" id="insights"></div>
+    </article>
+  </section>
+
+  <div class="footer">Fonte: Planilha Base Porshe Sanitizada dashboard.xlsx · Visual inspirado no Porsche Design System e na experiência digital Porsche Brasil.</div>
+</main>
+
+<script>
+const DATA = [{"Model": "718 Cayman", "ModelYear": 2022, "City": "Boston", "State": "MA", "PayMethod": "Credit Card", "Price": 79500.0}, {"Model": "911 Turbo S", "ModelYear": 2024, "City": "Seattle", "State": "WA", "PayMethod": "Wire Transfer", "Price": 235000.0}, {"Model": "Cayenne Coupe", "ModelYear": 2023, "City": "Austin", "State": "TX", "PayMethod": "Financing", "Price": 112750.0}, {"Model": "Macan S", "ModelYear": 2021, "City": "Denver", "State": "CO", "PayMethod": "Cash", "Price": 68900.0}, {"Model": "Taycan 4S", "ModelYear": 2024, "City": "Los Angeles", "State": "CA", "PayMethod": "Bank Transfer", "Price": 121000.0}, {"Model": "Panamera 4", "ModelYear": 2023, "City": "Miami", "State": "FL", "PayMethod": "Credit Card", "Price": 104500.0}, {"Model": "911 Carrera S", "ModelYear": 2020, "City": "New York", "State": "NY", "PayMethod": "Lease", "Price": 96300.0}, {"Model": "Cayenne E-Hybrid", "ModelYear": 2022, "City": "San Diego", "State": "CA", "PayMethod": "Wire Transfer", "Price": 89750.0}, {"Model": "718 Boxster", "ModelYear": 2021, "City": "Chicago", "State": "IL", "PayMethod": "Debit Card", "Price": 73500.0}, {"Model": "Macan GTS", "ModelYear": 2024, "City": "Phoenix", "State": "AZ", "PayMethod": "Financing", "Price": 95000.0}, {"Model": "Taycan Turbo", "ModelYear": 2023, "City": "Dallas", "State": "TX", "PayMethod": "ACH Payment", "Price": 153200.5}, {"Model": "911 GT3", "ModelYear": 2024, "City": "Las Vegas", "State": "NV", "PayMethod": "Wire Transfer", "Price": 241000.0}, {"Model": "Panamera Turbo S", "ModelYear": 2022, "City": "San Jose", "State": "CA", "PayMethod": "Cash", "Price": 132000.0}, {"Model": "Cayenne Turbo GT", "ModelYear": 2024, "City": "Houston", "State": "TX", "PayMethod": "Crypto Payment", "Price": 188000.0}, {"Model": "911 Carrera Cabriolet", "ModelYear": 2023, "City": "Atlanta", "State": "GA", "PayMethod": "Credit Card", "Price": 127800.0}, {"Model": "Macan", "ModelYear": 2021, "City": "Orlando", "State": "FL", "PayMethod": "Bank Transfer", "Price": 58900.0}, {"Model": "718 Spyder RS", "ModelYear": 2024, "City": "Portland", "State": "OR", "PayMethod": "Financing", "Price": 164000.0}, {"Model": "Taycan Cross Turismo", "ModelYear": 2023, "City": "Charlotte", "State": "NC", "PayMethod": "Wire Transfer", "Price": 118500.0}, {"Model": "Cayenne S", "ModelYear": 2022, "City": "Nashville", "State": "TN", "PayMethod": "Credit Card", "Price": 91300.0}, {"Model": "911 Targa 4S", "ModelYear": 2024, "City": "Minneapolis", "State": "MN", "PayMethod": "Lease", "Price": 158750.0}, {"Model": "Panamera", "ModelYear": 2020, "City": "Philadelphia", "State": "PA", "PayMethod": "Bank Transfer", "Price": 72000.0}, {"Model": "Macan Electric", "ModelYear": 2025, "City": "San Antonio", "State": "TX", "PayMethod": "Wire Transfer", "Price": 86500.0}, {"Model": "911 Dakar", "ModelYear": 2024, "City": "Salt Lake City", "State": "UT", "PayMethod": "Cash", "Price": 270000.0}, {"Model": "Taycan GTS", "ModelYear": 2023, "City": "Raleigh", "State": "NC", "PayMethod": "Financing", "Price": 139000.0}, {"Model": "Cayenne", "ModelYear": 2021, "City": "Detroit", "State": "MI", "PayMethod": "Credit Card", "Price": 76800.0}, {"Model": "718 Cayman GT4 RS", "ModelYear": 2024, "City": "Columbus", "State": "OH", "PayMethod": "Wire Transfer", "Price": 173600.0}, {"Model": "911 Carrera GTS", "ModelYear": 2022, "City": "Indianapolis", "State": "IN", "PayMethod": "Cash", "Price": 119900.0}, {"Model": "Panamera 4 E-Hybrid", "ModelYear": 2023, "City": "Fort Worth", "State": "TX", "PayMethod": "Lease", "Price": 109250.0}, {"Model": "Macan T", "ModelYear": 2022, "City": "Jacksonville", "State": "FL", "PayMethod": "Wire Transfer", "Price": 82000.0}, {"Model": "Taycan Turbo S", "ModelYear": 2025, "City": "San Diego", "State": "CA", "PayMethod": "Crypto Payment", "Price": 214000.0}, {"Model": "911 Carrera", "ModelYear": 2024, "City": "Tampa", "State": "FL", "PayMethod": "Credit Card", "Price": 124500.0}, {"Model": "Cayenne S", "ModelYear": 2023, "City": "Sacramento", "State": "CA", "PayMethod": "Bank Transfer", "Price": 98200.0}, {"Model": "Macan", "ModelYear": 2022, "City": "Cleveland", "State": "OH", "PayMethod": "Financing", "Price": 67500.0}, {"Model": "Taycan", "ModelYear": 2025, "City": "Milwaukee", "State": "WI", "PayMethod": "Wire Transfer", "Price": 116900.0}, {"Model": "Panamera 4S", "ModelYear": 2024, "City": "Kansas City", "State": "MO", "PayMethod": "Cash", "Price": 112000.0}, {"Model": "718 Boxster", "ModelYear": 2021, "City": "Omaha", "State": "NE", "PayMethod": "Debit Card", "Price": 74000.0}, {"Model": "911 Turbo", "ModelYear": 2024, "City": "Albuquerque", "State": "NM", "PayMethod": "Wire Transfer", "Price": 198300.0}, {"Model": "Cayenne Coupe", "ModelYear": 2023, "City": "Tucson", "State": "AZ", "PayMethod": "Wire Transfer", "Price": 103750.0}, {"Model": "Macan GTS", "ModelYear": 2024, "City": "Fresno", "State": "CA", "PayMethod": "Financing", "Price": 93600.0}, {"Model": "Taycan 4S", "ModelYear": 2025, "City": "Virginia Beach", "State": "VA", "PayMethod": "ACH Payment", "Price": 129000.0}, {"Model": "Panamera Turbo", "ModelYear": 2022, "City": "Colorado Springs", "State": "CO", "PayMethod": "Credit Card", "Price": 136000.0}, {"Model": "911 GT3 RS", "ModelYear": 2024, "City": "Arlington", "State": "TX", "PayMethod": "Wire Transfer", "Price": 286500.0}, {"Model": "Cayenne E-Hybrid", "ModelYear": 2023, "City": "Bakersfield", "State": "CA", "PayMethod": "Lease", "Price": 92800.0}, {"Model": "Macan T", "ModelYear": 2022, "City": "Mesa", "State": "AZ", "PayMethod": "Cash", "Price": 72400.0}, {"Model": "Taycan Turbo", "ModelYear": 2025, "City": "Atlanta", "State": "GA", "PayMethod": "Crypto Payment", "Price": 158500.0}, {"Model": "718 Cayman", "ModelYear": 2021, "City": "Long Beach", "State": "CA", "PayMethod": "Bank Transfer", "Price": 69900.0}, {"Model": "911 Targa 4", "ModelYear": 2024, "City": "Oakland", "State": "CA", "PayMethod": "Financing", "Price": 141250.0}, {"Model": "Panamera", "ModelYear": 2020, "City": "Tulsa", "State": "OK", "PayMethod": "Wire Transfer", "Price": 71500.0}, {"Model": "Cayenne Turbo", "ModelYear": 2023, "City": "Wichita", "State": "KS", "PayMethod": "Credit Card", "Price": 146800.0}, {"Model": "Macan Electric", "ModelYear": 2025, "City": "New Orleans", "State": "LA", "PayMethod": "Lease", "Price": 89700.0}, {"Model": "911 Carrera S", "ModelYear": 2022, "City": "Honolulu", "State": "HI", "PayMethod": "Bank Transfer", "Price": 104600.0}, {"Model": "Taycan GTS", "ModelYear": 2024, "City": "Anaheim", "State": "CA", "PayMethod": "Wire Transfer", "Price": 142000.0}, {"Model": "Cayenne", "ModelYear": 2021, "City": "Henderson", "State": "NV", "PayMethod": "Cash", "Price": 78400.0}, {"Model": "718 Spyder RS", "ModelYear": 2025, "City": "Lexington", "State": "KY", "PayMethod": "Financing", "Price": 169000.0}, {"Model": "911 Dakar", "ModelYear": 2024, "City": "Riverside", "State": "CA", "PayMethod": "Credit Card", "Price": 268900.0}, {"Model": "Panamera 4", "ModelYear": 2023, "City": "Corpus Christi", "State": "TX", "PayMethod": "Wire Transfer", "Price": 101300.0}, {"Model": "Macan S", "ModelYear": 2021, "City": "St. Louis", "State": "MO", "PayMethod": "Cash", "Price": 66750.0}, {"Model": "Taycan Cross Turismo", "ModelYear": 2024, "City": "Pittsburgh", "State": "PA", "PayMethod": "Lease", "Price": 127900.0}, {"Model": "Cayenne Turbo GT", "ModelYear": 2025, "City": "Cincinnati", "State": "OH", "PayMethod": "Wire Transfer", "Price": 200000.0}, {"Model": "911 Carrera Cabriolet", "ModelYear": 2023, "City": "Anchorage", "State": "AK", "PayMethod": "Crypto Payment", "Price": 132000.0}, {"Model": "718 Cayman GT4 RS", "ModelYear": 2024, "City": "Plano", "State": "TX", "PayMethod": "Credit Card", "Price": 176400.0}, {"Model": "Panamera 4 E-Hybrid", "ModelYear": 2022, "City": "Newark", "State": "NJ", "PayMethod": "Bank Transfer", "Price": 108500.0}, {"Model": "Macan", "ModelYear": 2021, "City": "Greensboro", "State": "NC", "PayMethod": "Financing", "Price": 59000.0}, {"Model": "Taycan Turbo S", "ModelYear": 2025, "City": "Lincoln", "State": "NE", "PayMethod": "Wire Transfer", "Price": 218000.0}, {"Model": "Cayenne S", "ModelYear": 2024, "City": "Jersey City", "State": "NJ", "PayMethod": "Debit Card", "Price": 99950.0}, {"Model": "911 Carrera GTS", "ModelYear": 2024, "City": "Chandler", "State": "AZ", "PayMethod": "Credit Card", "Price": 121750.0}, {"Model": "718 Boxster GTS", "ModelYear": 2023, "City": "Reno", "State": "NV", "PayMethod": "Lease", "Price": 91500.0}, {"Model": "Panamera Turbo S", "ModelYear": 2022, "City": "Buffalo", "State": "NY", "PayMethod": "Wire Transfer", "Price": 134000.0}, {"Model": "Macan GTS", "ModelYear": 2024, "City": "Durham", "State": "NC", "PayMethod": "ACH Payment", "Price": 96800.0}, {"Model": "Taycan 4S", "ModelYear": 2025, "City": "Laredo", "State": "TX", "PayMethod": "Wire Transfer", "Price": 131600.0}, {"Model": "Cayenne E-Hybrid", "ModelYear": 2023, "City": "Madison", "State": "WI", "PayMethod": "Cash", "Price": 94300.0}, {"Model": "911 Turbo S", "ModelYear": 2025, "City": "Lubbock", "State": "TX", "PayMethod": "Crypto Payment", "Price": 242000.0}, {"Model": "718 Cayman S", "ModelYear": 2022, "City": "Toledo", "State": "OH", "PayMethod": "Credit Card", "Price": 82750.0}, {"Model": "Macan Electric", "ModelYear": 2026, "City": "Irvine", "State": "CA", "PayMethod": "Wire Transfer", "Price": 91300.0}, {"Model": "Panamera", "ModelYear": 2021, "City": "Garland", "State": "TX", "PayMethod": "Financing", "Price": 79900.0}, {"Model": "Cayenne Coupe", "ModelYear": 2024, "City": "Irving", "State": "TX", "PayMethod": "Bank Transfer", "Price": 111000.0}, {"Model": "911 Targa 4S", "ModelYear": 2023, "City": "Chesapeake", "State": "VA", "PayMethod": "Cash", "Price": 156500.0}, {"Model": "Taycan", "ModelYear": 2025, "City": "Scottsdale", "State": "AZ", "PayMethod": "Lease", "Price": 119900.0}, {"Model": "Macan T", "ModelYear": 2022, "City": "Norfolk", "State": "VA", "PayMethod": "Wire Transfer", "Price": 73200.0}, {"Model": "911 GT3", "ModelYear": 2024, "City": "Boise", "State": "ID", "PayMethod": "Wire Transfer", "Price": 224000.0}, {"Model": "911 Carrera", "ModelYear": 2024, "City": "Orlando", "State": "FL", "PayMethod": "Credit Card", "Price": 126900.0}, {"Model": "Cayenne", "ModelYear": 2023, "City": "San Jose", "State": "CA", "PayMethod": "Bank Transfer", "Price": 84500.0}, {"Model": "Macan S", "ModelYear": 2022, "City": "Tampa", "State": "FL", "PayMethod": "Financing", "Price": 69800.0}, {"Model": "Taycan 4S", "ModelYear": 2025, "City": "Denver", "State": "CO", "PayMethod": "Wire Transfer", "Price": 132700.0}, {"Model": "Panamera", "ModelYear": 2021, "City": "Austin", "State": "TX", "PayMethod": "Cash", "Price": 81000.0}, {"Model": "718 Cayman", "ModelYear": 2023, "City": "Seattle", "State": "WA", "PayMethod": "Debit Card", "Price": 78900.0}, {"Model": "911 Turbo S", "ModelYear": 2026, "City": "Boston", "State": "MA", "PayMethod": "Wire Transfer", "Price": 249300.0}, {"Model": "Cayenne Coupe", "ModelYear": 2024, "City": "Phoenix", "State": "AZ", "PayMethod": "Wire Transfer", "Price": 108750.0}, {"Model": "Macan Electric", "ModelYear": 2026, "City": "Chicago", "State": "IL", "PayMethod": "Financing", "Price": 92600.0}, {"Model": "Taycan Turbo", "ModelYear": 2025, "City": "Dallas", "State": "TX", "PayMethod": "ACH Payment", "Price": 164000.0}, {"Model": "Panamera 4S", "ModelYear": 2024, "City": "San Francisco", "State": "CA", "PayMethod": "Credit Card", "Price": 119000.0}, {"Model": "911 GT3", "ModelYear": 2026, "City": "Las Vegas", "State": "NV", "PayMethod": "Wire Transfer", "Price": 232500.0}, {"Model": "Cayenne E-Hybrid", "ModelYear": 2023, "City": "Charlotte", "State": "NC", "PayMethod": "Lease", "Price": 96800.0}, {"Model": "Macan T", "ModelYear": 2022, "City": "Mesa", "State": "AZ", "PayMethod": "Cash", "Price": 74400.0}, {"Model": "Taycan GTS", "ModelYear": 2025, "City": "Atlanta", "State": "GA", "PayMethod": "Crypto Payment", "Price": 148500.0}, {"Model": "718 Boxster", "ModelYear": 2021, "City": "Long Beach", "State": "CA", "PayMethod": "Bank Transfer", "Price": 71900.0}, {"Model": "911 Targa 4", "ModelYear": 2024, "City": "Oakland", "State": "CA", "PayMethod": "Financing", "Price": 143250.0}, {"Model": "Panamera Turbo", "ModelYear": 2020, "City": "Tulsa", "State": "OK", "PayMethod": "Wire Transfer", "Price": 137500.0}, {"Model": "Cayenne Turbo GT", "ModelYear": 2025, "City": "Wichita", "State": "KS", "PayMethod": "Credit Card", "Price": 204800.0}, {"Model": "911 Dakar", "ModelYear": 2024, "City": "New Orleans", "State": "LA", "PayMethod": "Lease", "Price": 271700.0}];
+const charts={};
+
+function fill(id,vals){const e=document.getElementById(id); vals.forEach(v=>{if(v!==null&&v!==undefined){let o=document.createElement('option');o.value=v;o.textContent=v;e.appendChild(o)}})}
+fill('model',[...new Set(DATA.map(x=>x.Model))].sort());
+fill('year',[...new Set(DATA.map(x=>x.ModelYear).filter(x=>x!=null))].sort((a,b)=>a-b));
+fill('city',[...new Set(DATA.map(x=>x.City))].sort());
+fill('pay',[...new Set(DATA.map(x=>x.PayMethod))].sort());
+
+function filtered(){let m=model.value,y=year.value,c=city.value,p=pay.value;return DATA.filter(x=>(!m||x.Model===m)&&(!y||String(x.ModelYear)===y)&&(!c||x.City===c)&&(!p||x.PayMethod===p))}
+function count(a,k){let o={};a.forEach(x=>{let v=x[k];if(v!=null)o[v]=(o[v]||0)+1});return o}
+function sorted(o,n=10){return Object.fromEntries(Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n))}
+function money(v){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v)}
+function chart(id,type,labels,values,indexAxis='x'){
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[{data:values,backgroundColor:'#d5001c',borderColor:'#d5001c',borderWidth:type==='line'?2:0,borderRadius:0,pointRadius:type==='line'?2.5:0,pointHoverRadius:type==='line'?5:0,tension:type==='line'?0.35:0,fill:false}]},
+ options:{responsive:true,maintainAspectRatio:false,indexAxis,plugins:{legend:{display:false},tooltip:{displayColors:false}},
+ scales:{x:{grid:{color:'#202020'},ticks:{color:'#777',font:{size:9}}},y:{grid:{color:'#202020'},ticks:{color:'#aaa',font:{size:9}}}}}});
+}
+function render(){
+ let d=filtered(),n=d.length,rev=d.reduce((s,x)=>s+(x.Price||0),0),avg=n?rev/n:0;
+ let mc=count(d,'Model'),cc=count(d,'City'),yc=count(d,'ModelYear');
+ let leader=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0], topY=Object.entries(yc).sort((a,b)=>b[1]-a[1])[0];
+
+ let sc=count(d,'State'); let ss=sorted(sc,30); chart('stateSales','bar',Object.keys(ss),Object.values(ss),'y');
+ sales.textContent=n; revenue.textContent=money(rev); ticket.textContent=money(avg); leaderEl=leader?leader[0]:'—'; document.getElementById('leader').textContent=leaderEl;
+
+ let cityModelMap={};d.forEach(x=>{cityModelMap[x.City]??={};cityModelMap[x.City][x.Model]=(cityModelMap[x.City][x.Model]||0)+1});
+ let cm=Object.entries(cityModelMap).map(([c,m])=>{let z=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return[c,z[0],z[1]]}).sort((a,b)=>b[2]-a[2]).slice(0,8);
+ chart('cityModel','bar',cm.map(x=>x[0]),cm.map(x=>x[2]),'y');
+ chart('cities','bar',Object.keys(sorted(cc)),Object.values(sorted(cc)),'y');
+ chart('years','bar',Object.keys(yc).sort((a,b)=>a-b),Object.keys(yc).sort((a,b)=>a-b).map(k=>yc[k]));
+ chart('models','bar',Object.keys(sorted(mc,8)),Object.values(sorted(mc,8)),'y');
+
+ cityTable.innerHTML=cm.map((x,i)=>`<tr><td class="rank">${i+1}</td><td>${x[0]}</td><td class="modelpill">${x[1]}</td><td class="count">${x[2]}</td></tr>`).join('');
+ let cityLead=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
+ let insights=[];
+ if(leader)insights.push(`<div class="insight"><div class="num">01 · MIX</div><h3>${leader[0]} é o modelo mais popular</h3><p>${leader[1]} vendas no recorte atual. Aplique City para identificar onde essa preferência é mais forte.</p></div>`);
+ if(topY)insights.push(`<div class="insight"><div class="num">02 · MODEL YEAR</div><h3>${topY[0]} concentra a maior saída</h3><p>${topY[1]} unidades pertencem a este ano de modelo, indicando maior concentração de demanda.</p></div>`);
+ if(cityLead)insights.push(`<div class="insight"><div class="num">03 · MERCADO</div><h3>${cityLead[0]} lidera em volume</h3><p>É a cidade com maior número de vendas no recorte selecionado, uma referência para priorização comercial.</p></div>`);
+ insights.innerHTML=insights.join('');
+}
+['model','year','city','pay'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+render();
+</script>
+</body>
+</html>
